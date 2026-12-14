@@ -1,5 +1,6 @@
 #!/bin/bash
-# Usage: tmux_init_session — run the first executable project, home, or default .tmux_init.
+# Usage: lib/tmux_init_session — run the first executable project, home, or default
+# .tmux_init. Internal helper: tmux_switch_session types it into new sessions.
 
 INIT_FILE=".tmux_init"
 

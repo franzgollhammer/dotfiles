@@ -1,6 +1,7 @@
 #!/bin/bash
-# Usage: dev_list_projects — list projects under ${DEV:-$HOME/dev} for fzf, one
-# "<label><TAB><path relative to DEV>" per line.
+# Usage: lib/dev_list_projects — list projects under ${DEV:-$HOME/dev} for fzf, one
+# "<label><TAB><path relative to DEV>" per line. Internal helper for d, c and
+# tmux_switch_session; not on PATH and not offered by scripts_run.
 #   src/<host>/<owner>/<repo>  ->  <host>/<owner>/<repo>
 #   local/<name>, scratch/<name>  ->  the path itself
 # Symlinks are skipped, so compatibility links never show up twice.

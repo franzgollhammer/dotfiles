@@ -1,8 +1,12 @@
 #!/bin/bash
 # Usage: scripts_run — pick and run an executable helper from scripts/ with fzf.
+# Only top-level files are offered: internal helpers in scripts/lib/ stay hidden.
+# The picker itself and dotfiles_setup, which links into $HOME without
+# --dry-run, are left out as well.
 
 scripts_dir="${SCRIPTS:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)}"
-selected=$(find "$scripts_dir" -maxdepth 1 -type f -perm -111 -exec basename {} \; | sort | fzf)
+selected=$(find "$scripts_dir" -maxdepth 1 -type f -perm -111 -exec basename {} \; \
+  | grep -vxF -e scripts_run -e dotfiles_setup | sort | fzf)
 if [ -n "$selected" ]; then
     exec "$scripts_dir/$selected"
 fi

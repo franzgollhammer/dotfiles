@@ -39,6 +39,8 @@ prerequisites, link targets, or local customization.
   executable. Name helpers `topic_action[_resource]`, for example
   `tmux_switch_session` or `processes_kill_node`. Document macOS-only dependencies
   in README.md.
+- Put helpers that only scripts or `.zshrc` call in `scripts/lib/`: it is not on
+  `PATH`, `scripts_run` does not list it, and callers use the full path.
 
 ## Validation and completion
 
