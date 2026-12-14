@@ -2,12 +2,12 @@
 
 # Usage: tmux_switch_session — pick a project below ${DEV:-$HOME/dev} with fzf, then
 # attach or switch to its tmux session. A missing session is created in the
-# project directory and runs tmux_init_session. The session is named after the path
+# project directory and runs lib/tmux_init_session. The session is named after the path
 # below DEV, e.g. src/github.com/<owner>/<repo> or local/<name>.
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-# dev_list_projects prints "<label><TAB><path>"; fzf shows the label only.
-SELECTED=$("$script_dir/dev_list_projects" \
+# lib/dev_list_projects prints "<label><TAB><path>"; fzf shows the label only.
+SELECTED=$("$script_dir/lib/dev_list_projects" \
   | fzf --delimiter=$'\t' --with-nth=1 --prompt="Select project: " --height=40% --border)
 
 if [[ -z "$SELECTED" ]]; then
@@ -56,8 +56,10 @@ echo "Creating new session: $SELECTED_NAME in $SELECTED_DIR"
 SESSION_ID=$(tmux new-session -dP -F '#{session_id}' -s "$SELECTED_NAME" -c "$SELECTED_DIR")
 [[ -n $SESSION_ID ]] || exit 1
 
-# The pane starts in $SELECTED_DIR, so tmux_init_session resolves the lookup order
-# itself: ./.tmux_init -> ~/.tmux_init -> $DOTFILES/.tmux_init.
-tmux send-keys -t "$SESSION_ID" "tmux_init_session" C-m
+# The pane starts in $SELECTED_DIR, so lib/tmux_init_session resolves the lookup
+# order itself: ./.tmux_init -> ~/.tmux_init -> $DOTFILES/.tmux_init. It is not on
+# PATH, so the pane gets its full path, quoted for the shell.
+printf -v init_command '%q' "$script_dir/lib/tmux_init_session"
+tmux send-keys -t "$SESSION_ID" "$init_command" C-m
 
 switch_to

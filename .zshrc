@@ -168,7 +168,7 @@ function dir() {
 # pre-fills the search
 function _dev_pick() {
   local selected
-  selected=$("$SCRIPTS/dev_list_projects" \
+  selected=$("$SCRIPTS/lib/dev_list_projects" \
     | fzf --delimiter=$'\t' --with-nth=1 --query="$1") || return
   [[ -n "$selected" ]] && print -r -- "${selected#*$'\t'}"
 }

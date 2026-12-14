@@ -27,7 +27,8 @@ jobs:
       - name: Check shell syntax
         run: |
           /bin/zsh -n .zshrc
-          for script in scripts/* .tmux_init example.tmux_init; do
+          for script in scripts/* scripts/lib/* .tmux_init example.tmux_init; do
+            [ -f "$script" ] || continue
             case "$(head -n 1 "$script")" in
               '#!/bin/zsh') /bin/zsh -n "$script" ;;
               '#!/bin/sh') /bin/sh -n "$script" ;;
@@ -36,7 +37,7 @@ jobs:
             esac
           done
       - name: Lint shell helpers
-        run: shellcheck scripts/* .tmux_init example.tmux_init
+        run: find scripts -type f -exec shellcheck .tmux_init example.tmux_init {} +
       - name: Run safety tests
         run: python3 -m unittest discover -s tests -v
       - name: Check whitespace

@@ -2,6 +2,8 @@
 
 import os
 from pathlib import Path
+import shlex
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -25,7 +27,7 @@ class DevProjectsTests(unittest.TestCase):
         return path
 
     def run_list(self):
-        result = subprocess.run([str(REPO / "scripts/dev_list_projects")],
+        result = subprocess.run([str(REPO / "scripts/lib/dev_list_projects")],
                                 env=self.env, capture_output=True, text=True, check=True)
         return result.stdout.splitlines()
 
@@ -54,7 +56,8 @@ class DevProjectsTests(unittest.TestCase):
     def test_empty_dev_root_lists_nothing(self):
         self.assertEqual(self.run_list(), [])
 
-    def run_tmux_session(self, choice, sessions=""):
+    def run_tmux_session(self, choice, sessions="",
+                         switcher=REPO / "scripts/tmux_switch_session"):
         """Run tmux_switch_session with stand-ins for fzf and tmux; return the tmux calls.
 
         `sessions` is what `tmux list-sessions` prints. A new session gets id $9.
@@ -79,7 +82,7 @@ class DevProjectsTests(unittest.TestCase):
         log.write_text("")
         env = dict(self.env, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"],
                    TMUX_LOG=str(log), CHOICE=choice, TMUX_SESSIONS=sessions)
-        subprocess.run([str(REPO / "scripts/tmux_switch_session")], env=env,
+        subprocess.run([str(switcher)], env=env,
                        capture_output=True, text=True, check=True)
         return [line.split("\037")[:-1] for line in log.read_text().splitlines()]
 
@@ -95,14 +98,39 @@ class DevProjectsTests(unittest.TestCase):
         ]
         for _, path in projects:
             self.repo(path)
+        init = str(REPO / "scripts/lib/tmux_init_session")
         for label, path in projects:
-            self.assertEqual(self.run_tmux_session(label), [
+            calls = self.run_tmux_session(label)
+            self.assertEqual(shlex.split(calls[2][3]), [init], label)
+            calls[2][3] = "<init>"
+            self.assertEqual(calls, [
                 ["list-sessions", "-F", "#{session_id}\t#{session_path}\t#{session_name}"],
                 ["new-session", "-dP", "-F", "#{session_id}", "-s", path,
                  "-c", str(self.dev / path)],
-                ["send-keys", "-t", "$9", "tmux_init_session", "C-m"],
+                ["send-keys", "-t", "$9", "<init>", "C-m"],
                 ["attach-session", "-t", "$9"],
             ], label)
+
+    def test_new_session_types_the_quoted_init_path_for_zsh(self):
+        # A checkout path with spaces must reach the pane's zsh as one word.
+        scripts = self.root / "dot files's checkout" / "scripts"
+        shutil.copytree(REPO / "scripts", scripts)
+        self.repo("local/notes")
+        calls = self.run_tmux_session("local/notes",
+                                      switcher=scripts / "tmux_switch_session")
+        command = calls[2][3]
+        self.assertEqual(calls[2][:3], ["send-keys", "-t", "$9"])
+        # The switcher resolves its own directory, macOS /var included.
+        self.assertEqual(shlex.split(command),
+                         [str(scripts.resolve() / "lib/tmux_init_session")])
+        project = self.dev / "local/notes"
+        (project / ".tmux_init").write_text("touch initialized\n")
+        (project / ".tmux_init").chmod(0o755)
+        result = subprocess.run(["/bin/zsh", "-f", "-c", command], cwd=project,
+                                env=dict(self.env, HOME=str(self.root)),
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((project / "initialized").exists())
 
     def test_tmux_session_reuses_only_the_matching_session(self):
         path, sibling = "src/github.com/one/repo.name", "src/github.com/one/repo_name"

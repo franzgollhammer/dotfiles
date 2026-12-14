@@ -245,7 +245,8 @@ startup to select a different configuration directory.
 
 ### tmux initialization
 
-For tmux, `tmux_init_session` uses the first executable file in this order:
+For new tmux sessions, `tmux_switch_session` runs `scripts/lib/tmux_init_session`,
+which uses the first executable file in this order:
 `./.tmux_init`, `~/.tmux_init`, then `$DOTFILES/.tmux_init`. Keep the tracked
 fallback intact; it names the first window `MAIN` and runs `fastfetch`. Copy
 `example.tmux_init` into a project's `.tmux_init` (or `~/.tmux_init`), adapt the
@@ -322,21 +323,20 @@ uses a topic-first `topic_action[_resource]` name with lowercase words and
 underscores. Start with the affected tool or area, such as `tmux` or `processes`,
 then a concrete action such as `list`, `show`, `set`, `switch`, or `run`. Related
 helpers stay together in completion and the script picker. Short interactive
-aliases belong in `.zshrc`.
+aliases belong in `.zshrc`. Helpers that only other scripts or `.zshrc` call live
+in `scripts/lib/`, described under [Internal helpers](#internal-helpers).
 
 | Command | Purpose |
 | --- | --- |
 | `brew_export_packages` | Write installed casks and formulas to `brew/*.txt` |
 | `brew_update_packages` | Update, upgrade and clean up Homebrew packages |
-| `dev_list_projects` | List projects below `src/`, `local/` and `scratch/` as label and path for `d`, `c`, and tmux |
 | `dotfiles_setup` | Preview or create configuration links (`--profile full` adds graphical applications) |
 | `git_switch_branch` | Pick/switch branches (fzf) with commit metadata |
 | `processes_kill_dev` | Run both process helpers below |
 | `processes_kill_mongo` | Stop the current user's processes named `mongo` |
 | `processes_kill_node` | Stop the current user's processes named `node` |
-| `scripts_run` | Pick and execute a helper with fzf |
+| `scripts_run` | Pick and execute a helper with fzf; leaves out itself and `dotfiles_setup` |
 | `terminal_show_colors` | Show the 16 ANSI colors with hex values from the terminal palette for color picking |
-| `tmux_init_session` | Run the first executable project, home, or default `.tmux_init` |
 | `tmux_set_window_title` | Rename the tmux window to the worktree branch and PR number, or repository and branch without a PR (requires gh) |
 | `tmux_switch_session` | Pick a project, attach/create its tmux session, and initialize new sessions |
 
@@ -344,19 +344,35 @@ Interactive shortcuts remain: `b` → `git_switch_branch`, `s` and `scr` →
 `scripts_run`, and `t` → `tmux_switch_session`. On macOS, `bb` →
 `brew_update_packages` and `bbb` → `brew_export_packages`.
 
+### Internal helpers
+
+`scripts/lib/` holds helpers that other scripts and `.zshrc` call by path. They
+are not on `PATH`, so they do not appear in tab completion, and `scripts_run`
+offers only the top level of `scripts/`. It also leaves out itself and
+`dotfiles_setup`, which changes links in the home directory unless given
+`--dry-run`; run that one by name. Callers use `$SCRIPTS/lib/<name>` from
+`.zshrc`, or the calling script's own directory. The naming, shebang and
+ShellCheck rules of the other helpers apply.
+
+| Helper | Purpose |
+| --- | --- |
+| `lib/dev_list_projects` | List projects below `src/`, `local/` and `scratch/` as label and path for `d`, `c`, and tmux |
+| `lib/tmux_init_session` | Run the first executable project, home, or default `.tmux_init`; started in new sessions by `tmux_switch_session` |
+
 ### Renamed commands
 
 Update custom scripts and automation to use the topic-first executable names
 below. The old files are removed; short aliases are available after starting a
 new zsh session or reloading `.zshrc`. The setup entry point is now
 `dotfiles_setup`; configuration link destinations and `.tmux_init` customization
-filenames are unchanged.
+filenames are unchanged. `dev_list_projects` and `tmux_init_session` moved to
+`scripts/lib/` and are no longer on `PATH`; call them as `$SCRIPTS/lib/<name>`.
 
 | Previous executable names | Current executable |
 | --- | --- |
 | `brew_export`, `export_brew_packages` | `brew_export_packages` |
 | `brew_update`, `update_brew_packages` | `brew_update_packages` |
-| `dev_projects`, `list_dev_projects` | `dev_list_projects` |
+| `dev_projects`, `list_dev_projects`, `dev_list_projects` | `$SCRIPTS/lib/dev_list_projects` |
 | `setup_dotfiles` | `dotfiles_setup` |
 | `b`, `switch_git_branch` | `git_switch_branch` |
 | `kill_all`, `kill_dev_processes` | `processes_kill_dev` |
@@ -364,7 +380,7 @@ filenames are unchanged.
 | `kill_node`, `kill_node_processes` | `processes_kill_node` |
 | `s`, `run_script` | `scripts_run` |
 | `term_colors`, `show_terminal_colors` | `terminal_show_colors` |
-| `tmux_init`, `init_tmux_session` | `tmux_init_session` |
+| `tmux_init`, `init_tmux_session`, `tmux_init_session` | `$SCRIPTS/lib/tmux_init_session` |
 | `tmux_set_title`, `set_tmux_window_title` | `tmux_set_window_title` |
 | `tmux_session`, `switch_tmux_session` | `tmux_switch_session` |
 
