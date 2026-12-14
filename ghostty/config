@@ -30,7 +30,7 @@ macos-titlebar-style = native
 
 # font
 font-family = Ubuntu Sans Mono
-font-size = 15
+font-size = 14
 adjust-cell-height = 10%
 bold-color = bright
 
