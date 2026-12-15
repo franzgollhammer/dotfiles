@@ -2,9 +2,10 @@
 
 Six original palettes for Franz Gollhammer, designed around the existing Ubuntu
 Sans Mono setup and long sessions with code, Git diffs, tmux, and agent output.
-Forge and Ember retain some of the warmth of the existing Ubuntu themes. Fjord
-explores a cooler alternative. These are colour-only themes: font, spacing,
-opacity, shortcuts, and shell behaviour remain in `config`.
+All three pairs use strongly saturated ANSI accents. Forge and Ember retain the
+warmth of the existing Ubuntu themes, while Fjord explores a cooler alternative.
+These are colour-only themes: font, spacing, opacity, shortcuts, and shell
+behaviour remain in `config`.
 
 ![Forge, Fjord and Ember in dark and light variants](previews/fg-themes.svg)
 
@@ -15,9 +16,9 @@ Mono is preferred, with system monospace fallbacks.
 
 | Pair | Character | Dark theme | Light theme |
 | --- | --- | --- | --- |
-| **FG Forge** | Warm graphite and paper, copper cursor, petrol accents | `fg-forge-dark` | `fg-forge-light` |
-| **FG Fjord** | Cool slate and mist, ice blue cursor, muted green | `fg-fjord-dark` | `fg-fjord-light` |
-| **FG Ember** | Ubuntu-inspired aubergine and porcelain, orange cursor, vivid accents | `fg-ember-dark` | `fg-ember-light` |
+| **FG Forge** | Warm graphite and paper, vivid copper, lime and teal | `fg-forge-dark` | `fg-forge-light` |
+| **FG Fjord** | Cool slate and mist, electric blue, emerald and violet | `fg-fjord-dark` | `fg-fjord-light` |
+| **FG Ember** | Ubuntu-inspired aubergine and porcelain, orange, hot pink and acid green | `fg-ember-dark` | `fg-ember-light` |
 
 ## Choose a pair
 
@@ -54,8 +55,8 @@ in the [Ghostty theme guide](https://ghostty.org/docs/features/theme).
 
 ## Readability
 
-Both modes preserve the usual ANSI colour roles. Light themes use deeper colours
-in the bright bank, so this setup's `bold-color = bright` still produces readable
+Both modes preserve the usual ANSI colour roles. Light themes keep both colour
+banks saturated and dark enough that `bold-color = bright` produces readable
 text. Slot 8 is a readable secondary grey in every variant. Black and white slots
 retain useful background colours for terminal applications.
 
@@ -63,12 +64,12 @@ Measured sRGB contrast ratios against each theme's default background:
 
 | Theme | Default text | Lowest coloured ANSI / secondary grey | Selected text | Cursor text |
 | --- | ---: | ---: | ---: | ---: |
-| Forge Dark | 12.14:1 | 5.10:1 | 8.75:1 | 7.36:1 |
-| Forge Light | 11.39:1 | 4.51:1 | 8.43:1 | 5.01:1 |
-| Fjord Dark | 12.23:1 | 5.53:1 | 7.73:1 | 9.34:1 |
-| Fjord Light | 10.35:1 | 4.61:1 | 8.95:1 | 5.44:1 |
-| Ember Dark | 13.63:1 | 5.75:1 | 8.41:1 | 8.02:1 |
-| Ember Light | 11.33:1 | 4.62:1 | 8.07:1 | 5.10:1 |
+| Forge Dark | 12.14:1 | 5.10:1 | 7.77:1 | 7.76:1 |
+| Forge Light | 11.39:1 | 4.51:1 | 8.69:1 | 4.76:1 |
+| Fjord Dark | 12.23:1 | 5.53:1 | 6.62:1 | 8.32:1 |
+| Fjord Light | 10.35:1 | 4.56:1 | 8.97:1 | 4.78:1 |
+| Ember Dark | 13.63:1 | 5.37:1 | 6.87:1 | 7.25:1 |
+| Ember Light | 11.33:1 | 4.59:1 | 8.34:1 | 4.89:1 |
 
 The ANSI measurement covers slots 1–6 and 8–14. Background-oriented slots 0, 7,
 and 15 are excluded; their raw colours are intentionally not all readable as
