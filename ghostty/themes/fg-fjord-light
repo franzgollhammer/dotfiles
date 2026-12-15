@@ -1,0 +1,33 @@
+# FG Fjord Light — cool mist, ink blue and muted green.
+# Original palette for Franz Gollhammer; paired with fg-fjord-dark.
+
+background = #edf3f6
+foreground = #283b49
+cursor-color = #32678b
+cursor-text = #edf3f6
+selection-background = #cadde8
+selection-foreground = #233642
+
+# Normal ANSI colours: black, red, green, yellow, blue, magenta, cyan, white.
+palette = 0=#283b49
+palette = 1=#a04755
+palette = 2=#426c50
+palette = 3=#78631f
+palette = 4=#32678b
+palette = 5=#71568d
+palette = 6=#286c70
+palette = 7=#b8cad5
+
+# Bright colours use deeper ink so bold-color = bright remains readable.
+# White slots stay light for applications that use them as backgrounds.
+palette = 8=#5c707d
+palette = 9=#903847
+palette = 10=#315f40
+palette = 11=#6e5716
+palette = 12=#245b81
+palette = 13=#63477e
+palette = 14=#1e5f65
+palette = 15=#f7fafb
+
+# Protect white ANSI text on the light background without changing fills.
+minimum-contrast = 4.5
