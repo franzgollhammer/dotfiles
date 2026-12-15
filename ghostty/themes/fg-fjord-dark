@@ -1,31 +1,31 @@
-# FG Fjord Dark — cool slate, ice blue and muted green.
+# FG Fjord Dark — cool slate, electric blue and emerald green.
 # Original palette for Franz Gollhammer; paired with fg-fjord-light.
 
 background = #19232c
 foreground = #d9e3ea
-cursor-color = #a4cce2
+cursor-color = #37c9ff
 cursor-text = #19232c
-selection-background = #334d60
+selection-background = #155a79
 selection-foreground = #e8f1f5
 
 # Normal ANSI colours: black, red, green, yellow, blue, magenta, cyan, white.
 palette = 0=#24323e
-palette = 1=#d7878f
-palette = 2=#94b99b
-palette = 3=#cfbd8b
-palette = 4=#88b6d2
-palette = 5=#b5a2ce
-palette = 6=#83bfc0
+palette = 1=#ff6384
+palette = 2=#36d68b
+palette = 3=#f2cd3a
+palette = 4=#37b5ff
+palette = 5=#b780ff
+palette = 6=#00d5e6
 palette = 7=#c2ced8
 
 # Bright ANSI colours; slot 8 is readable secondary text.
 palette = 8=#879ba9
-palette = 9=#e9a1a8
-palette = 10=#afd1ae
-palette = 11=#e4d1a2
-palette = 12=#a9d3ea
-palette = 13=#cdbbe3
-palette = 14=#a0d9d4
+palette = 9=#ff82a4
+palette = 10=#58efa4
+palette = 11=#ffe45e
+palette = 12=#63ccff
+palette = 13=#d09aff
+palette = 14=#38f0ef
 palette = 15=#edf4f7
 
 # Protect text that applications draw in background-oriented ANSI colours.

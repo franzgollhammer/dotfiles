@@ -1,32 +1,32 @@
-# FG Forge Dark — warm graphite, copper and petrol.
+# FG Forge Dark — warm graphite, vivid copper and teal.
 # Original palette for Franz Gollhammer; paired with fg-forge-light.
 # Keeps a trace of the existing Ubuntu aubergine in the neutral colours.
 
 background = #211f24
 foreground = #e5ddd3
-cursor-color = #dba36b
+cursor-color = #ff9b32
 cursor-text = #211f24
-selection-background = #4a3b46
+selection-background = #6b3b0d
 selection-foreground = #f4e9dc
 
 # Normal ANSI colours: black, red, green, yellow, blue, magenta, cyan, white.
 palette = 0=#302c33
-palette = 1=#d77b7b
-palette = 2=#a5b88a
-palette = 3=#d4b87b
-palette = 4=#8caac8
-palette = 5=#b69ac5
-palette = 6=#81b5ad
+palette = 1=#ff5b5b
+palette = 2=#9cdd32
+palette = 3=#ffbd2e
+palette = 4=#409fff
+palette = 5=#d976ff
+palette = 6=#00d4ba
 palette = 7=#c9c0b7
 
 # Bright ANSI colours; slot 8 is readable secondary text.
 palette = 8=#978d95
-palette = 9=#e9958f
-palette = 10=#bed09f
-palette = 11=#e9cc94
-palette = 12=#a9c5df
-palette = 13=#cfb0dc
-palette = 14=#9ed0c5
+palette = 9=#ff7b55
+palette = 10=#b4f54b
+palette = 11=#ffd14a
+palette = 12=#60b5ff
+palette = 13=#eb90ff
+palette = 14=#31f0cb
 palette = 15=#f4ebe2
 
 # Protect text that applications draw in background-oriented ANSI colours.
