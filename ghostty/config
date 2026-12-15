@@ -18,7 +18,9 @@ macos-icon = official
 # xray
 
 # theme
-theme = dark:ubuntu-dark,light:ubuntu-light
+theme = dark:fg-ember-dark,light:fg-ember-light
+#theme = dark:fg-forge-dark,light:fg-forge-light
+#theme = dark:fg-fjord-dark,light:fg-fjord-light
 window-save-state = always
 background-opacity = 1
 
