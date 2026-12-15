@@ -209,6 +209,12 @@ Additional files are opt-in:
 - `iterm/themes/`: import the `.itermcolors` presets in iTerm2.
 - `ghostty/icons/`: optional app icons.
 
+### Personal Ghostty themes
+
+[FG Forge, FG Fjord, and FG Ember](ghostty/README.md) each provide a dark and a
+light palette, with a visual comparison and configuration examples. The existing
+active theme stays unchanged until a pair is selected in `ghostty/config`.
+
 ## Local customization
 
 Copy the environment example only when `.env` does not already exist:

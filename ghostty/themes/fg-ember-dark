@@ -1,0 +1,33 @@
+# FG Ember Dark — aubergine, glowing copper and vivid ANSI colours.
+# Original Ubuntu-inspired palette for Franz Gollhammer; paired with fg-ember-light.
+# Reinterprets the warmth of ubuntu-dark rather than copying its Tango palette.
+
+background = #2b1526
+foreground = #f1e4dc
+cursor-color = #f1a05f
+cursor-text = #2b1526
+selection-background = #643855
+selection-foreground = #fff0e3
+
+# Normal ANSI colours: black, red, green, yellow, blue, magenta, cyan, white.
+palette = 0=#402638
+palette = 1=#ee7c80
+palette = 2=#a8bc78
+palette = 3=#e9bc67
+palette = 4=#8da9e2
+palette = 5=#d39bc9
+palette = 6=#74c2bc
+palette = 7=#dbcbc9
+
+# Bright ANSI colours; slot 8 is readable secondary text.
+palette = 8=#b18c9f
+palette = 9=#ff9896
+palette = 10=#c1d58f
+palette = 11=#ffd28a
+palette = 12=#afc5f3
+palette = 13=#ebb6e1
+palette = 14=#94dbce
+palette = 15=#fff2e8
+
+# Protect text that applications draw in background-oriented ANSI colours.
+minimum-contrast = 4.5

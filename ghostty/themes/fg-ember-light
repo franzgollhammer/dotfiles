@@ -1,0 +1,34 @@
+# FG Ember Light — warm porcelain, burnt orange and aubergine ink.
+# Original Ubuntu-inspired palette for Franz Gollhammer; paired with fg-ember-dark.
+# Reinterprets the warmth of ubuntu-light rather than copying its Tango palette.
+
+background = #fcf2eb
+foreground = #472b3d
+cursor-color = #aa4b19
+cursor-text = #fcf2eb
+selection-background = #edc8ba
+selection-foreground = #472b3d
+
+# Normal ANSI colours: black, red, green, yellow, blue, magenta, cyan, white.
+palette = 0=#472b3d
+palette = 1=#b5364a
+palette = 2=#506d24
+palette = 3=#8b5a09
+palette = 4=#3e5b9b
+palette = 5=#934b87
+palette = 6=#21736b
+palette = 7=#d7c4cc
+
+# Bright colours use deeper ink so bold-color = bright remains readable.
+# White slots stay light for applications that use them as backgrounds.
+palette = 8=#876478
+palette = 9=#a72a3e
+palette = 10=#42611a
+palette = 11=#7d4a08
+palette = 12=#304d8d
+palette = 13=#833c79
+palette = 14=#12645b
+palette = 15=#fff8f1
+
+# Protect white ANSI text on the light background without changing fills.
+minimum-contrast = 4.5
