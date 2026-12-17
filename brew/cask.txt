@@ -11,6 +11,7 @@ codex
 codexbar
 cyberduck
 discord
+etcher
 figma
 firefox
 firefox@developer-edition
