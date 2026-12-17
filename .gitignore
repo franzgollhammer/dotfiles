@@ -4,3 +4,4 @@
 .claude
 *.log
 *.dotfiles-backup.*
+__pycache__/
