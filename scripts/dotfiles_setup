@@ -1,13 +1,13 @@
 #!/bin/bash
-# Usage: dotfiles_setup [--dry-run] [--backup|--force] [--profile minimal|full] [--home /absolute/path]
-# Link this checkout's configuration; preserve existing files unless backed up or forced.
+# Usage: dotfiles_setup [--dry-run] [--backup|--force] [--profile minimal|full] [--links-only] [--home /absolute/path]
+# Link this checkout's configuration and install kraxl; preserve existing files unless backed up or forced.
 
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
 Usage: dotfiles_setup [--dry-run] [--backup|--force] [--profile minimal|full]
-                      [--home /absolute/path]
+                      [--links-only] [--home /absolute/path]
 
   --dry-run      Preview links and conflicts without changing anything.
   --backup       Move conflicting files, directories, or links to unique
@@ -17,19 +17,24 @@ Usage: dotfiles_setup [--dry-run] [--backup|--force] [--profile minimal|full]
   --profile NAME Select the link set (default: minimal).
                  minimal: terminal only, for remote machines used over SSH.
                  full:    minimal plus Ghostty.
+  --links-only   Do not install the kraxl file explorer.
   --home DIR     Use another home directory and DIR/.config (ignores XDG_CONFIG_HOME).
+                 Implies --links-only.
   -h, --help     Show this help.
 
 By default, use HOME and XDG_CONFIG_HOME (or HOME/.config). Existing correct
 links are left alone. Any conflict aborts installation unless --backup is set,
 or --force is set and the conflict is not a directory.
-No packages, shell frameworks, secrets, or system preferences are installed.
+Afterwards kraxl is installed if it is missing: with Homebrew, or on Linux
+without it as a release in HOME/.local/bin. If that fails, the links stay.
+No other packages, shell frameworks, secrets, or system preferences are installed.
 EOF
 }
 
 dry_run=0
 backup=0
 force=0
+links_only=0
 profile=minimal
 target_home=${HOME:?HOME must be set}
 config_home=${XDG_CONFIG_HOME:-$target_home/.config}
@@ -39,6 +44,7 @@ while [ "$#" -gt 0 ]; do
     --dry-run) dry_run=1 ;;
     --backup) backup=1 ;;
     --force) force=1 ;;
+    --links-only) links_only=1 ;;
     --profile)
       [ "$#" -ge 2 ] || { echo 'Missing profile after --profile.' >&2; exit 2; }
       profile=$2
@@ -48,6 +54,7 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -ge 2 ] || { echo 'Missing directory after --home.' >&2; exit 2; }
       target_home=$2
       config_home=$target_home/.config
+      links_only=1
       shift
       ;;
     -h|--help) usage; exit 0 ;;
@@ -137,6 +144,9 @@ if [ "$errors" -ne 0 ] || [ "$conflicts" -ne 0 ]; then
   exit 1
 fi
 if [ "$dry_run" -eq 1 ]; then
+  if [ "$links_only" -eq 0 ]; then
+    "$repo_dir/scripts/lib/kraxl_install" --dry-run || true
+  fi
   echo 'Dry run complete; no changes made.'
   exit 0
 fi
@@ -167,5 +177,9 @@ for i in "${!sources[@]}"; do
   fi
   ln -s -- "$source_path" "$target_path"
 done
+
+if [ "$links_only" -eq 0 ] && ! "$repo_dir/scripts/lib/kraxl_install"; then
+  echo 'kraxl was not installed; the links are complete. Fix the cause and rerun.' >&2
+fi
 
 printf 'Dotfiles linked (%s profile). Open a new shell after installing the prerequisites in README.md.\n' "$profile"

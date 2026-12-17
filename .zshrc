@@ -196,6 +196,14 @@ function c() {
   fi
 }
 
+# browse files as a tree — `Q` leaves kraxl and changes into the folder under
+# the cursor, `q` stays here
+function k() {
+  local dir
+  dir=$(command kraxl "$@") || return
+  [[ -z "$dir" ]] || cd "$dir"
+}
+
 # cd into a git worktree of the current repo — picks one via fzf
 function wt() {
   local dir

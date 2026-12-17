@@ -1,0 +1,78 @@
+#!/bin/bash
+# Usage: kraxl_install [--dry-run]
+# Install the kraxl file explorer for dotfiles_setup: with Homebrew where it is
+# available, otherwise on Linux as a pinned, verified release in ~/.local/bin.
+
+set -euo pipefail
+
+formula=franzgollhammer/tap/kraxl
+# Linux without Homebrew: take both checksums from checksums.txt of the release.
+version=v0.1.0
+sha256_amd64=SHA256_AMD64
+sha256_arm64=SHA256_ARM64
+bin_dir=${HOME:?HOME must be set}/.local/bin
+target=$bin_dir/kraxl
+
+dry_run=0
+case ${1:-} in
+  '') ;;
+  --dry-run) dry_run=1 ;;
+  *) echo 'Usage: kraxl_install [--dry-run]' >&2; exit 2 ;;
+esac
+
+if command -v brew >/dev/null 2>&1; then
+  if brew list --formula "$formula" >/dev/null 2>&1; then
+    echo 'OK       kraxl (Homebrew)'
+  elif [ "$dry_run" -eq 1 ]; then
+    printf 'INSTALL  kraxl (brew install %s)\n' "$formula"
+  else
+    brew install "$formula"
+  fi
+  exit 0
+fi
+
+if [ "$(uname -s)" != Linux ]; then
+  echo 'kraxl needs Homebrew on macOS; see the prerequisites in README.md.' >&2
+  exit 1
+fi
+case $(uname -m) in
+  x86_64|amd64) arch=amd64 sha256=$sha256_amd64 ;;
+  aarch64|arm64) arch=arm64 sha256=$sha256_arm64 ;;
+  *) printf 'No kraxl release for %s.\n' "$(uname -m)" >&2; exit 1 ;;
+esac
+
+if [ -e "$target" ] || [ -L "$target" ]; then
+  installed=$("$target" --version 2>/dev/null || true)
+  case $installed in
+    "kraxl $version") printf 'OK       %s\n' "$target"; exit 0 ;;
+    'kraxl '*) ;;
+    *) printf 'CONFLICT %s is not kraxl; nothing installed.\n' "$target" >&2; exit 1 ;;
+  esac
+fi
+if [ "$dry_run" -eq 1 ]; then
+  printf 'INSTALL  %s (release %s)\n' "$target" "$version"
+  exit 0
+fi
+for tool in curl tar sha256sum; do
+  command -v "$tool" >/dev/null 2>&1 || { printf 'kraxl needs %s to install.\n' "$tool" >&2; exit 1; }
+done
+
+# Work next to the target, so the last step replaces it in one go.
+mkdir -p -- "$bin_dir"
+work_dir=$(mktemp -d "$bin_dir/.kraxl.XXXXXX")
+cleanup() {
+  rm -f -- "$work_dir/kraxl.tar.gz" "$work_dir/kraxl"
+  rmdir -- "$work_dir"
+}
+trap cleanup EXIT
+
+curl --fail --silent --show-error --location --proto '=https' --max-time 120 \
+  --output "$work_dir/kraxl.tar.gz" \
+  "https://github.com/franzgollhammer/kraxl/releases/download/$version/kraxl_linux_$arch.tar.gz"
+if ! printf '%s  %s\n' "$sha256" "$work_dir/kraxl.tar.gz" | sha256sum --check --status; then
+  echo 'The kraxl download does not match its checksum; nothing installed.' >&2
+  exit 1
+fi
+tar -xzf "$work_dir/kraxl.tar.gz" -C "$work_dir" kraxl
+mv -f -- "$work_dir/kraxl" "$target"
+printf 'Installed %s (%s)\n' "$target" "$version"

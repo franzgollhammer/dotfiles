@@ -23,7 +23,8 @@ prerequisites, link targets, or local customization.
 ## Setup and shell changes
 
 - `scripts/dotfiles_setup` is the sole setup entry point and owns the symlink
-  mapping. Update the README mapping when changing targets.
+  mapping. Update the README mapping when changing targets. It installs only
+  kraxl, through `scripts/lib/kraxl_install`, and never when `--home` is given.
 - Keep setup compatible with macOS `/bin/bash` 3.2. Quote paths, resolve sources
   from the running checkout, and preserve idempotence and dry-run behavior.
 - Preflight missing sources, blocked parents, and existing destinations before

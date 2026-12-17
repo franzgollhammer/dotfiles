@@ -65,7 +65,12 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates zsh tmux vim git fzf ripgrep fd-find bsdextrautils procps psmisc ncurses-term python3 shellcheck
+          apt-get install -y --no-install-recommends ca-certificates curl zsh tmux vim git fzf ripgrep fd-find bsdextrautils procps psmisc ncurses-term python3 shellcheck
       - uses: actions/checkout@v7
       - name: Run safety and terminal portability tests
         run: python3 -m unittest discover -s tests -v
+      - name: Install the pinned kraxl release
+        run: |
+          export HOME="$(mktemp -d)"
+          scripts/lib/kraxl_install
+          "$HOME/.local/bin/kraxl" --version

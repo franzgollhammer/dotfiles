@@ -19,13 +19,13 @@ Install the shared terminal tools from the distribution repositories:
 
 ```sh
 sudo apt update
-sudo apt install ca-certificates zsh tmux vim git fzf ripgrep fd-find bsdextrautils procps psmisc ncurses-term
+sudo apt install ca-certificates curl zsh tmux vim git fzf ripgrep fd-find bsdextrautils procps psmisc ncurses-term
 ```
 
 On Ubuntu, enable the `universe` repository if apt cannot find packages such as
 `fd-find` or `fzf`. `bsdextrautils` supplies `column` for the branch and worktree
 pickers; `procps` and `psmisc` supply the process helpers; `ncurses-term` supplies additional
-terminal descriptions. Install `vim`, rather than relying on a minimal image's
+terminal descriptions; `curl` downloads [kraxl](#kraxl). Install `vim`, rather than relying on a minimal image's
 `vim-tiny`.
 
 Starship, lazygit, fastfetch, Oh My Zsh, and autosuggestions are optional.
@@ -101,6 +101,25 @@ point to that checkout: keep it in place, and avoid installing from a temporary
 worktree you intend to delete. After loading `.zshrc`, invoke `dotfiles_setup`
 from any directory; it is the single entry point for synchronizing these links.
 
+### kraxl
+
+After linking, the setup installs [kraxl](https://github.com/franzgollhammer/kraxl),
+a tree file explorer for the terminal, if it is missing. With Homebrew it runs
+`brew install franzgollhammer/tap/kraxl`, and `brew_update_packages` keeps it up to
+date. On Linux without Homebrew it downloads the release pinned in
+`scripts/lib/kraxl_install`, checks its SHA-256 and puts it in `~/.local/bin`. When
+that fails, the links stay and the next run tries again. `--links-only` leaves
+kraxl out, and `--home` implies that.
+
+`k` starts it: arrow or Vim keys move, `a` creates (also `a/b/c`), `r` renames,
+`c`, `x` and `p` copy, cut and paste, `d` moves to the trash, `?` shows all keys.
+`Q` leaves and changes into the folder under the cursor.
+
+To pin a newer release, change `version` and both checksums in
+`scripts/lib/kraxl_install` to those of its `checksums.txt`.
+
+### Other destinations
+
 By default, config links use `XDG_CONFIG_HOME`, falling back to `~/.config`.
 To inspect or install into an isolated destination:
 
@@ -110,7 +129,7 @@ To inspect or install into an isolated destination:
 ```
 
 `--home` must be absolute and uses `<home>/.config`, ignoring `XDG_CONFIG_HOME`.
-The linker does not install packages, create secrets, replace the login shell,
+Apart from kraxl, the setup does not install packages, create secrets, replace the login shell,
 patch application icons, or change system preferences.
 
 ## Remote machines over SSH
@@ -141,7 +160,7 @@ cd ~/dev/src/github.com/franzgollhammer/dotfiles
 Follow [Ubuntu and Debian prerequisites](#ubuntu-and-debian-prerequisites), then
 install the default minimal profile as described under [Link configuration](#link-configuration).
 The same setup works on a local terminal or a cloud server reached through SSH;
-neither needs Homebrew or a graphical session.
+neither needs Homebrew or a graphical session. kraxl comes as a release binary.
 
 Debian and Ubuntu install fd as `fdfind`; `.zshrc` aliases `fd` to it when no
 `fd` command exists. Outside macOS, `PNPM_HOME` is
@@ -336,7 +355,7 @@ in `scripts/lib/`, described under [Internal helpers](#internal-helpers).
 | --- | --- |
 | `brew_export_packages` | Write installed casks and formulas to `brew/*.txt` |
 | `brew_update_packages` | Update, upgrade and clean up Homebrew packages |
-| `dotfiles_setup` | Preview or create configuration links (`--profile full` adds graphical applications) |
+| `dotfiles_setup` | Preview or create configuration links and install kraxl (`--profile full` adds graphical applications) |
 | `git_switch_branch` | Pick/switch branches (fzf) with commit metadata |
 | `processes_kill_dev` | Run both process helpers below |
 | `processes_kill_mongo` | Stop the current user's processes named `mongo` |
@@ -347,7 +366,7 @@ in `scripts/lib/`, described under [Internal helpers](#internal-helpers).
 | `tmux_switch_session` | Pick a project, attach/create its tmux session, and initialize new sessions |
 
 Interactive shortcuts remain: `b` → `git_switch_branch`, `s` and `scr` →
-`scripts_run`, and `t` → `tmux_switch_session`. On macOS, `bb` →
+`scripts_run`, `t` → `tmux_switch_session`, and `k` → [kraxl](#kraxl). On macOS, `bb` →
 `brew_update_packages` and `bbb` → `brew_export_packages`.
 
 ### Internal helpers
@@ -363,6 +382,7 @@ ShellCheck rules of the other helpers apply.
 | Helper | Purpose |
 | --- | --- |
 | `lib/dev_list_projects` | List projects below `src/`, `local/` and `scratch/` as label and path for `d`, `c`, and tmux |
+| `lib/kraxl_install` | Install [kraxl](#kraxl) with Homebrew, or on Linux as a verified release; called by `dotfiles_setup` |
 | `lib/tmux_init_session` | Run the first executable project, home, or default `.tmux_init`; started in new sessions by `tmux_switch_session` |
 
 ### Renamed commands
@@ -418,5 +438,6 @@ git diff --check
 The safety suite exercises temporary destinations, reruns, conflicts, backups,
 custom paths, and missing sources. Terminal checks load Vim and an isolated tmux
 server, check Linux paths and fd aliases, and exercise tmux initialization without
-optional tools. Tests do not launch GUI applications, install plugins/packages,
-or exercise the live home directory.
+optional tools. The Linux containers also install the pinned kraxl release into a
+temporary home. Tests do not launch GUI applications, install plugins or other
+packages, or exercise the live home directory.

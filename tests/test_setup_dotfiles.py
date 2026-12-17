@@ -193,7 +193,7 @@ class SetupDotfilesTests(unittest.TestCase):
     def test_default_home_honors_xdg_config_home(self):
         config = self.root / "custom config"
         self.env["XDG_CONFIG_HOME"] = str(config)
-        self.setup_command("--profile", "full", home_option=False)
+        self.setup_command("--profile", "full", "--links-only", home_option=False)
         self.assert_links(config=config)
         self.assertFalse((self.target / ".config").exists())
 
@@ -217,6 +217,32 @@ class SetupDotfilesTests(unittest.TestCase):
         (checkout / "starship.toml").unlink()
         self.setup_command(repo=checkout, expected=1)
         self.assertFalse(self.target.exists())
+
+    def test_kraxl_is_installed_only_into_the_own_home(self):
+        # Stand-in for Homebrew: record calls, know no installed formula.
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        calls = self.root / "brew-calls"
+        brew = bin_dir / "brew"
+        brew.write_text(f'#!/bin/sh\necho "$@" >> "{calls}"\n[ "$1" = install ] && exit "$BREW_EXIT"\nexit 1\n')
+        brew.chmod(0o755)
+        self.env.update(PATH=f"{bin_dir}:/usr/bin:/bin", BREW_EXIT="0")
+
+        self.setup_command()  # with --home
+        self.setup_command("--links-only", home_option=False)
+        self.assertFalse(calls.exists())
+
+        result = self.setup_command("--dry-run", home_option=False)
+        self.assertIn("brew install franzgollhammer/tap/kraxl", result.stdout)
+        self.assertNotIn("install ", calls.read_text())
+
+        self.setup_command(home_option=False)
+        self.assertIn("install franzgollhammer/tap/kraxl", calls.read_text())
+
+        self.env["BREW_EXIT"] = "1"
+        result = self.setup_command(home_option=False)
+        self.assertIn("kraxl was not installed", result.stderr)
+        self.assertIn("Dotfiles linked", result.stdout)
 
     def test_symlinked_entry_point(self):
         entry = self.root / "setup"
